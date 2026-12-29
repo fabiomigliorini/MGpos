@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- as cores do Quasar que o /totem do Negócios usa -->
+<!-- as cores do Quasar que o /totem do Negócios usa; as do escuro ficam em values-night -->
 <resources>
     <color name="fundo">#EEEEEE</color>
+    <!-- o fundo dos cards e das teclas -->
+    <color name="superficie">#FFFFFF</color>
     <color name="borda">#E0E0E0</color>
     <color name="primary">#1976D2</color>
     <color name="deep_purple">#673AB7</color>
@@ -18,4 +20,6 @@
     <color name="grey_8">#424242</color>
     <color name="grey_9">#212121</color>
     <color name="grey_10">#1D1D1D</color>
+    <!-- a barra de status, no alto da tela -->
+    <color name="barra">#E0E0E0</color>
 </resources>

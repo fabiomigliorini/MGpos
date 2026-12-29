@@ -143,6 +143,7 @@ Permitir. O `adb devices` tem que mostrar uma linha terminando em `device`.
 adb install -r MGpos.apk
 adb shell cmd package set-home-activity br.com.mgpapelaria.mgpos/.TotemActivity
 adb shell locksettings set-disabled true
+adb shell cmd uimode night yes
 adb shell pm disable-user --user 0 mobi.pulsus
 ```
 
@@ -156,6 +157,10 @@ primeira vez que se aperta o início.
 O `locksettings` tira a tela de bloqueio de arrastar: o Gertec liga, e acende depois do botão de
 desligar, direto no totem. Só funciona sem senha, PIN ou padrão de bloqueio. Para voltar:
 `adb shell locksettings set-disabled false`.
+
+O `uimode night yes` liga o tema escuro do Android, e o MGpos acompanha: fundo azul-marinho, com
+as cores do escuro do app loja do MGspa. Para voltar ao claro: `adb shell cmd uimode night no`, ou
+Configurações → Tela → Tema escuro.
 
 O `disable-user` desliga o Pulsus, um gerenciador de aparelhos para empresas que vem de fábrica
 no Gertec e não usamos. Ligado, ele abre por cima do totem a tela "Dispositivo sendo registrado",

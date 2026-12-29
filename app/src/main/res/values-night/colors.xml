@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  o escuro, com o tema escuro do Android ligado: as cores do escuro do app loja (MGspa), o preto
+  azulado com os textos do escuro do GitHub. Os cinzas viram os textos claros (o grey_10, o mais
+  forte, é o texto principal), e as cores das filas ficam as do claro, menos o roxo, que no fundo
+  escuro some e sobe para o deep-purple-3.
+-->
+<resources>
+    <color name="fundo">#0A1731</color>
+    <color name="superficie">#13213C</color>
+    <color name="borda">#303D55</color>
+    <color name="barra">#050F26</color>
+    <color name="deep_purple">#9575CD</color>
+    <color name="teal_1">#092838</color>
+    <color name="blue_1">#15305A</color>
+    <color name="grey_5">#586478</color>
+    <color name="grey_6">#9198A1</color>
+    <color name="grey_7">#9198A1</color>
+    <color name="grey_8">#D1D7E0</color>
+    <color name="grey_9">#F0F6FC</color>
+    <color name="grey_10">#F0F6FC</color>
+</resources>
