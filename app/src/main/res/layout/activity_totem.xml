@@ -774,6 +774,18 @@
             android:indeterminateTint="@android:color/white" />
     </FrameLayout>
 
+    <!-- a abertura, ao ligar sem rede: a splash dos apps (icones/gerar.py do MGspa), só o Selo -->
+    <ImageView
+        android:id="@+id/abertura"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clickable="true"
+        android:contentDescription="MG Papelaria"
+        android:focusable="true"
+        android:scaleType="centerCrop"
+        android:src="@drawable/abertura"
+        android:visibility="gone" />
+
     <!-- o erro, como o notify red-5 do Quasar -->
     <TextView
         android:id="@+id/notificacao"

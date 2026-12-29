@@ -57,6 +57,7 @@ public class TotemActivity extends Activity {
     // escuridão da térmica (0 a 6): no 2 o QR ainda lê e a impressão corre ~30% mais que no padrão
     private static final int ESCURIDAO = 2;
     private static final long TEMPO_TENTAR = 10000; // sem falar com o servidor, tenta de novo sozinho nesse tempo
+    private static final long TEMPO_ABERTURA = 10000; // ao ligar sem rede, espera o Wi-Fi ou o chip até esse tempo
     private static final long TEMPO_CONFIG = 5000; // segurando o cabeçalho esse tempo, abre o Servidor
     private static final int PEDIR_LOCALIZACAO = 1;
     private static final int CONFIGURAR = 2;
@@ -70,6 +71,7 @@ public class TotemActivity extends Activity {
     private JSONObject totem;
 
     private View cabecalho, telaMensagem, telaFilas, telaPedido, telaSenha, telaBusca, telaProntos, carregando;
+    private View abertura;
     private View cardPreferencial, cardNormal, cardVimBuscar, cardQrPedido;
     private TextView setor, avisoInternet, avisoPapel, notificacao;
     private ImageView mensagemIcone, qrPedido, senhaQr;
@@ -81,7 +83,7 @@ public class TotemActivity extends Activity {
 
     // o totem funcionando (as filas): só então os avisos aparecem e o Voltar do Android não sai
     private boolean ativo;
-    private boolean emitindo, procurando, buscando, senhaNaTela, pedidoNaTela;
+    private boolean emitindo, procurando, buscando, senhaNaTela, pedidoNaTela, naAbertura;
     private String digitos = "";
     private int restante, restantePedido, restanteTentar;
     private boolean online = true;
@@ -93,6 +95,7 @@ public class TotemActivity extends Activity {
     private final Runnable fimBusca = () -> fecharBusca(true);
     private final Runnable contagemPedido = this::contarPedido;
     private final Runnable contagemTentar = this::contarTentar;
+    private final Runnable fimAbertura = this::fecharAbertura;
     private final Runnable proximoQr = this::atualizarQrPedido;
     private final Runnable proximoPapel = this::conferirPapel;
     private final Runnable esconderNotificacao = () -> notificacao.setVisibility(View.GONE);
@@ -132,7 +135,11 @@ public class TotemActivity extends Activity {
 
         bindService(new Intent(FtPrinter.ACAO).setPackage(FtPrinter.PACOTE), conexaoImpressora, BIND_AUTO_CREATE);
         acompanharInternet();
-        iniciar();
+        if (online) {
+            iniciar();
+        } else {
+            abrirAbertura();
+        }
     }
 
     @Override
@@ -204,6 +211,7 @@ public class TotemActivity extends Activity {
         avisoPapel = findViewById(R.id.avisoPapel);
         notificacao = findViewById(R.id.notificacao);
         carregando = findViewById(R.id.carregando);
+        abertura = findViewById(R.id.abertura);
 
         telaMensagem = findViewById(R.id.telaMensagem);
         mensagemIcone = findViewById(R.id.mensagemIcone);
@@ -275,6 +283,27 @@ public class TotemActivity extends Activity {
     private void abrirConfig() {
         pararTentar();
         startActivityForResult(new Intent(this, ConfigActivity.class), CONFIGURAR);
+    }
+
+    /**
+     * Ao ligar, o app abre antes da rede: o logotipo fica na tela até entrar o Wi-Fi ou o chip, o
+     * que vier primeiro, e no máximo TEMPO_ABERTURA. Sem rede até lá, segue para a tela de erro,
+     * que tenta de novo sozinha.
+     */
+    private void abrirAbertura() {
+        naAbertura = true;
+        abertura.setVisibility(View.VISIBLE);
+        getWindow().getInsetsController().hide(WindowInsets.Type.statusBars());
+        tela.postDelayed(fimAbertura, TEMPO_ABERTURA);
+    }
+
+    private void fecharAbertura() {
+        if (!naAbertura) return;
+        naAbertura = false;
+        tela.removeCallbacks(fimAbertura);
+        abertura.setVisibility(View.GONE);
+        getWindow().getInsetsController().show(WindowInsets.Type.statusBars());
+        iniciar();
     }
 
     private void iniciar() {
@@ -841,6 +870,7 @@ public class TotemActivity extends Activity {
                 naTela(() -> {
                     online = true;
                     atualizarAvisos();
+                    fecharAbertura();
                 });
             }
 

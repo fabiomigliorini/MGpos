@@ -22,8 +22,16 @@ Java puro, sem AndroidX. Android 11 (minSdk 30).
 - **Tela inicial.** O app se declara tela inicial do Android: abre quando o Gertec liga, o botão
   de início volta para ele e o Android reabre se ele fechar. A tela não apaga enquanto ele está na
   frente. Para voltar à tela do Android: Configurações → Apps → Apps padrão → App de início.
-  Ao ligar, o Wi-Fi sobe depois do app: sem falar com o servidor, o "Tentar de novo" conta 10
-  segundos e tenta sozinho, até conseguir.
+- **Abertura.** Ao ligar, o app abre antes da rede: o logotipo fica na tela até entrar o Wi-Fi ou o
+  chip, o que vier primeiro, e no máximo 10 segundos. Sem rede até lá, vai para a tela de erro, e o
+  "Tentar de novo" conta 10 segundos e tenta sozinho, até conseguir. A imagem
+  (`res/drawable-nodpi/abertura.jpg`) é a splash dos apps do MGspa, só com o Selo como a do loja,
+  desenhada pelo `icones/gerar.py` do MGspa na tela de 360x640 pontos em 2x:
+
+  ```bash
+  python3 -c "import sys,tempfile; sys.path.insert(0,'/opt/www/MGspa/icones'); import gerar
+  with tempfile.TemporaryDirectory() as t: gerar.jpg(gerar.svg(gerar.tela_splash(360,640,gerar.selo_limpo(t),None),720,1280,'0 0 360 640'),'app/src/main/res/drawable-nodpi/abertura.jpg',720,1280,t)"
+  ```
 - **Papel.** A senha é desenhada no app como imagem de 384 pontos (`PapelSenha.java`), com o
   mesmo layout do papel de 80 mm do MGprint (`senha-termica.blade.php` do MGspa): mudou um, muda
   o outro. O texto sai em negrito (menos a data) e sem suavizar, porque a térmica só tem preto e
