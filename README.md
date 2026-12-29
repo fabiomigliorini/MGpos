@@ -22,6 +22,8 @@ Java puro, sem AndroidX. Android 11 (minSdk 30).
 - **Tela inicial.** O app se declara tela inicial do Android: abre quando o Gertec liga, o botão
   de início volta para ele e o Android reabre se ele fechar. A tela não apaga enquanto ele está na
   frente. Para voltar à tela do Android: Configurações → Apps → Apps padrão → App de início.
+  Ao ligar, o Wi-Fi sobe depois do app: sem falar com o servidor, o "Tentar de novo" conta 10
+  segundos e tenta sozinho, até conseguir.
 - **Papel.** A senha é desenhada no app como imagem de 384 pontos (`PapelSenha.java`), com o
   mesmo layout do papel de 80 mm do MGprint (`senha-termica.blade.php` do MGspa): mudou um, muda
   o outro. O texto sai em negrito (menos a data) e sem suavizar, porque a térmica só tem preto e

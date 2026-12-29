@@ -56,6 +56,7 @@ public class TotemActivity extends Activity {
     private static final long ESPERA_IMPRESSAO = 20000;
     // escuridão da térmica (0 a 6): no 2 o QR ainda lê e a impressão corre ~30% mais que no padrão
     private static final int ESCURIDAO = 2;
+    private static final long TEMPO_TENTAR = 10000; // sem falar com o servidor, tenta de novo sozinho nesse tempo
     private static final long TEMPO_CONFIG = 5000; // segurando o cabeçalho esse tempo, abre o Servidor
     private static final int PEDIR_LOCALIZACAO = 1;
     private static final int CONFIGURAR = 2;
@@ -82,7 +83,7 @@ public class TotemActivity extends Activity {
     private boolean ativo;
     private boolean emitindo, procurando, buscando, senhaNaTela, pedidoNaTela;
     private String digitos = "";
-    private int restante, restantePedido;
+    private int restante, restantePedido, restanteTentar;
     private boolean online = true;
     private volatile Boolean temPapel; // null: ainda não sei
     private volatile FtPrinter impressora;
@@ -91,6 +92,7 @@ public class TotemActivity extends Activity {
     private final Runnable contagem = this::contar;
     private final Runnable fimBusca = () -> fecharBusca(true);
     private final Runnable contagemPedido = this::contarPedido;
+    private final Runnable contagemTentar = this::contarTentar;
     private final Runnable proximoQr = this::atualizarQrPedido;
     private final Runnable proximoPapel = this::conferirPapel;
     private final Runnable esconderNotificacao = () -> notificacao.setVisibility(View.GONE);
@@ -271,6 +273,7 @@ public class TotemActivity extends Activity {
 
     /** Do começo: cadastra no servidor escolhido, se ainda não cadastrou, e carrega o totem. */
     private void abrirConfig() {
+        pararTentar();
         startActivityForResult(new Intent(this, ConfigActivity.class), CONFIGURAR);
     }
 
@@ -329,6 +332,11 @@ public class TotemActivity extends Activity {
                 config.codpdv(r.getJSONObject("data").getLong("codpdv"));
                 naTela(this::carregarTotem);
             } catch (Api.Erro e) {
+                if (e.status == 0) {
+                    naTela(() -> semServidor("Não consegui cadastrar o aparelho",
+                            e.getMessage() + "\n" + config.servidor()));
+                    return;
+                }
                 naTela(() -> mensagem(R.drawable.ic_wifi_off, R.color.grey_5, "Não consegui cadastrar o aparelho",
                         e.getMessage() + "\n" + config.servidor(), true));
             } catch (Exception e) {
@@ -364,6 +372,8 @@ public class TotemActivity extends Activity {
                     if (e.status == 403) {
                         mensagem(R.drawable.ic_gpp_bad, R.color.negative, "Dispositivo inativo",
                                 "Peça ao Administrador para ativar o dispositivo " + codigo() + " no Negócios.", true);
+                    } else if (e.status == 0) {
+                        semServidor("Não consegui falar com o servidor", e.getMessage() + "\n" + config.servidor());
                     } else {
                         mensagem(R.drawable.ic_wifi_off, R.color.grey_5, "Não consegui falar com o servidor",
                                 e.getMessage() + "\n" + config.servidor(), true);
@@ -401,6 +411,7 @@ public class TotemActivity extends Activity {
     /** Aviso de tela inteira; com botões, dá para tentar de novo ou trocar o servidor. */
     private void mensagem(int icone, int cor, String titulo, String texto, boolean comBotoes) {
         ativo = false;
+        pararTentar();
         mensagemIcone.setImageResource(icone);
         mensagemIcone.setImageTintList(getColorStateList(cor));
         mensagemTitulo.setText(titulo);
@@ -408,6 +419,32 @@ public class TotemActivity extends Activity {
         mensagemTentar.setVisibility(comBotoes ? View.VISIBLE : View.GONE);
         mensagemServidor.setVisibility(comBotoes ? View.VISIBLE : View.GONE);
         mostrar(telaMensagem);
+    }
+
+    /**
+     * Sem falar com o servidor (ao ligar o aparelho, o Wi-Fi ainda está subindo): tenta de novo
+     * sozinho, contando no botão, até conseguir.
+     */
+    private void semServidor(String titulo, String texto) {
+        mensagem(R.drawable.ic_wifi_off, R.color.grey_5, titulo, texto, true);
+        restanteTentar = (int) (TEMPO_TENTAR / 1000);
+        mensagemTentar.setText("Tentar de novo (" + restanteTentar + ")");
+        tela.postDelayed(contagemTentar, 1000);
+    }
+
+    private void contarTentar() {
+        restanteTentar--;
+        if (restanteTentar <= 0) {
+            iniciar();
+            return;
+        }
+        mensagemTentar.setText("Tentar de novo (" + restanteTentar + ")");
+        tela.postDelayed(contagemTentar, 1000);
+    }
+
+    private void pararTentar() {
+        tela.removeCallbacks(contagemTentar);
+        mensagemTentar.setText("Tentar de novo");
     }
 
     private void mostrarFilas() {
