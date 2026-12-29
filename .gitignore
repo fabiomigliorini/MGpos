@@ -1,4 +1,3 @@
-config/*.properties
 .gradle/
 build/
 app/build/

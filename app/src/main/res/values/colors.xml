@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- as cores do Quasar que o /totem do Negócios usa -->
+<resources>
+    <color name="fundo">#EEEEEE</color>
+    <color name="borda">#E0E0E0</color>
+    <color name="primary">#1976D2</color>
+    <color name="deep_purple">#673AB7</color>
+    <color name="orange_8">#F57C00</color>
+    <color name="teal">#00897B</color>
+    <color name="negative">#C10015</color>
+    <color name="red_5">#EF5350</color>
+    <color name="red_6">#E53935</color>
+    <color name="blue_1">#E3F2FD</color>
+    <color name="grey_5">#9E9E9E</color>
+    <color name="grey_6">#757575</color>
+    <color name="grey_7">#616161</color>
+    <color name="grey_8">#424242</color>
+    <color name="grey_9">#212121</color>
+    <color name="grey_10">#1D1D1D</color>
+</resources>

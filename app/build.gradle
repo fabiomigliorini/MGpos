@@ -1,4 +1,5 @@
 plugins { id 'com.android.application' }
+
 android {
     namespace 'br.com.mgpapelaria.mgpos'
     compileSdk 34
@@ -9,11 +10,17 @@ android {
         versionCode 1
         versionName '0.1'
     }
+    buildFeatures { buildConfig true }
+    lint {
+        // o app não vai para a Play Store: o alvo é o Android 11 do Gertec
+        disable 'ExpiredTargetSdkVersion'
+    }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
     }
 }
+
 dependencies {
     implementation 'com.google.zxing:core:3.5.3'
 }

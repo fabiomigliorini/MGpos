@@ -1,0 +1,650 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- O totem de senhas: as mesmas telas do /totem do Negócios, em pé (TASK-332) -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/fundo">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
+
+        <!-- cabeçalho: o xerox -->
+        <LinearLayout
+            android:id="@+id/cabecalho"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="16dp"
+            android:paddingTop="10dp"
+            android:paddingEnd="16dp"
+            android:visibility="gone">
+
+            <TextView
+                android:id="@+id/setor"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="@color/grey_8"
+                android:textSize="15sp" />
+
+            <TextView
+                android:id="@+id/unidade"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="@color/grey_6"
+                android:textSize="12sp" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/avisoInternet"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:layout_marginTop="10dp"
+            android:layout_marginEnd="12dp"
+            android:background="@drawable/aviso"
+            android:drawableStart="@drawable/ic_wifi_off"
+            android:drawablePadding="8dp"
+            android:drawableTint="@android:color/white"
+            android:gravity="center_vertical"
+            android:padding="10dp"
+            android:text="Sem internet: a senha não está saindo. Chame o atendente."
+            android:textColor="@android:color/white"
+            android:textSize="14sp"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/avisoPapel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:layout_marginTop="10dp"
+            android:layout_marginEnd="12dp"
+            android:background="@drawable/aviso"
+            android:drawableStart="@drawable/ic_receipt_long"
+            android:drawablePadding="8dp"
+            android:drawableTint="@android:color/white"
+            android:gravity="center_vertical"
+            android:padding="10dp"
+            android:text="Acabou o papel: a senha aparece só na tela. Chame o atendente."
+            android:textColor="@android:color/white"
+            android:textSize="14sp"
+            android:visibility="gone" />
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1">
+
+            <!-- aviso de tela inteira: cadastrando, inativo, não habilitado, sem fila, sem servidor -->
+            <LinearLayout
+                android:id="@+id/telaMensagem"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:padding="32dp"
+                android:visibility="gone">
+
+                <ImageView
+                    android:id="@+id/mensagemIcone"
+                    android:layout_width="120dp"
+                    android:layout_height="120dp"
+                    android:src="@drawable/ic_confirmation_number" />
+
+                <TextView
+                    android:id="@+id/mensagemTitulo"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="20dp"
+                    android:gravity="center"
+                    android:textColor="@color/grey_9"
+                    android:textSize="26sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/mensagemTexto"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:gravity="center"
+                    android:textColor="@color/grey_7"
+                    android:textSize="17sp" />
+
+                <Button
+                    android:id="@+id/mensagemTentar"
+                    style="@style/BotaoFlat"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="32dp"
+                    android:text="Tentar de novo" />
+
+                <Button
+                    android:id="@+id/mensagemServidor"
+                    style="@style/BotaoFlat"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Servidor"
+                    android:textColor="@color/grey_7" />
+            </LinearLayout>
+
+            <!-- as filas -->
+            <LinearLayout
+                android:id="@+id/telaFilas"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:orientation="vertical"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:visibility="gone">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:layout_marginBottom="10dp"
+                    android:gravity="center"
+                    android:text="Toque para pegar a sua senha"
+                    android:textColor="@color/grey_9"
+                    android:textSize="20sp"
+                    android:textStyle="bold" />
+
+                <!-- as três filas na altura da mais alta -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:measureWithLargestChild="true"
+                    android:orientation="vertical">
+
+                <LinearLayout
+                    android:id="@+id/cardPreferencial"
+                    style="@style/Card"
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="1"
+                    android:layout_marginBottom="10dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:padding="14dp">
+
+                    <ImageView
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:src="@drawable/ic_accessible"
+                        android:tint="@color/deep_purple" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="14dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Preferencial"
+                            android:textColor="@color/deep_purple"
+                            android:textSize="24sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:text="Idosos (60 anos ou mais), gestantes, lactantes, pessoas com criança de colo e pessoas com deficiência"
+                            android:textColor="@color/grey_7"
+                            android:textSize="13sp" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/cardNormal"
+                    style="@style/Card"
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="1"
+                    android:layout_marginBottom="10dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:padding="14dp">
+
+                    <ImageView
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:src="@drawable/ic_confirmation_number"
+                        android:tint="@color/primary" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="14dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Normal"
+                            android:textColor="@color/primary"
+                            android:textSize="24sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:text="Todos os outros atendimentos"
+                            android:textColor="@color/grey_7"
+                            android:textSize="13sp" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/cardVimBuscar"
+                    style="@style/Card"
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="1"
+                    android:layout_marginBottom="10dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:padding="14dp">
+
+                    <ImageView
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:src="@drawable/ic_shopping_bag"
+                        android:tint="@color/orange_8" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="14dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Vim buscar"
+                            android:textColor="@color/orange_8"
+                            android:textSize="24sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:text="O seu serviço já está pronto e você veio retirar"
+                            android:textColor="@color/grey_7"
+                            android:textSize="13sp" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                </LinearLayout>
+
+                <!-- o pedido pelo celular: o link da loja com o código do minuto -->
+                <LinearLayout
+                    android:id="@+id/cardQrPedido"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:background="@drawable/card"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:padding="10dp"
+                    android:visibility="gone">
+
+                    <ImageView
+                        android:id="@+id/qrPedido"
+                        android:layout_width="104dp"
+                        android:layout_height="104dp" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="12dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Adiante seu pedido e economize tempo"
+                            android:textColor="@color/teal"
+                            android:textSize="16sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:text="Leia o QR e deixe tudo escolhido pelo celular: arquivo, papel, cor e acabamento."
+                            android:textColor="@color/grey_7"
+                            android:textSize="12sp" />
+                    </LinearLayout>
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- a senha que acabou de sair -->
+            <LinearLayout
+                android:id="@+id/telaSenha"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:paddingStart="20dp"
+                android:paddingEnd="20dp"
+                android:visibility="gone">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Sua senha"
+                    android:textColor="@color/grey_6"
+                    android:textSize="20sp" />
+
+                <TextView
+                    android:id="@+id/senhaNumero"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:includeFontPadding="false"
+                    android:textColor="@color/grey_10"
+                    android:textSize="96sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/senhaFila"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/primary"
+                    android:textSize="22sp" />
+
+                <ImageView
+                    android:id="@+id/senhaQr"
+                    android:layout_width="170dp"
+                    android:layout_height="170dp"
+                    android:layout_marginTop="16dp" />
+
+                <TextView
+                    android:id="@+id/senhaConvite"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:gravity="center"
+                    android:textColor="@color/grey_8"
+                    android:textSize="14sp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:gravity="center"
+                    android:text="Pegue o papel da senha em cima do aparelho. Se ele não saiu, anote o número ou tire uma foto desta tela."
+                    android:textColor="@color/grey_6"
+                    android:textSize="13sp" />
+
+                <Button
+                    android:id="@+id/senhaPronto"
+                    style="@style/BotaoPrimario"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="22dp" />
+            </LinearLayout>
+
+            <!-- o "Vim buscar": os 4 últimos números do celular -->
+            <LinearLayout
+                android:id="@+id/telaBusca"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:paddingStart="24dp"
+                android:paddingEnd="24dp"
+                android:visibility="gone">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:text="Digite os 4 últimos números do seu celular"
+                    android:textColor="@color/grey_9"
+                    android:textSize="19sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="O celular que você deixou no pedido"
+                    android:textColor="@color/grey_6"
+                    android:textSize="13sp" />
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:layout_marginBottom="16dp"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/digito1"
+                        style="@style/Digito" />
+
+                    <TextView
+                        android:id="@+id/digito2"
+                        style="@style/Digito" />
+
+                    <TextView
+                        android:id="@+id/digito3"
+                        style="@style/Digito" />
+
+                    <TextView
+                        android:id="@+id/digito4"
+                        style="@style/Digito" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="282dp"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content">
+
+                        <TextView
+                            android:id="@+id/tecla1"
+                            style="@style/Tecla"
+                            android:text="1" />
+
+                        <TextView
+                            android:id="@+id/tecla2"
+                            style="@style/Tecla"
+                            android:text="2" />
+
+                        <TextView
+                            android:id="@+id/tecla3"
+                            style="@style/Tecla"
+                            android:text="3" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content">
+
+                        <TextView
+                            android:id="@+id/tecla4"
+                            style="@style/Tecla"
+                            android:text="4" />
+
+                        <TextView
+                            android:id="@+id/tecla5"
+                            style="@style/Tecla"
+                            android:text="5" />
+
+                        <TextView
+                            android:id="@+id/tecla6"
+                            style="@style/Tecla"
+                            android:text="6" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content">
+
+                        <TextView
+                            android:id="@+id/tecla7"
+                            style="@style/Tecla"
+                            android:text="7" />
+
+                        <TextView
+                            android:id="@+id/tecla8"
+                            style="@style/Tecla"
+                            android:text="8" />
+
+                        <TextView
+                            android:id="@+id/tecla9"
+                            style="@style/Tecla"
+                            android:text="9" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content">
+
+                        <TextView
+                            android:id="@+id/teclaVoltar"
+                            style="@style/Tecla"
+                            android:background="@null"
+                            android:drawableStart="@drawable/ic_arrow_back"
+                            android:drawablePadding="4dp"
+                            android:drawableTint="@color/grey_7"
+                            android:paddingStart="8dp"
+                            android:text="VOLTAR"
+                            android:textColor="@color/grey_7"
+                            android:textSize="13sp" />
+
+                        <TextView
+                            android:id="@+id/tecla0"
+                            style="@style/Tecla"
+                            android:text="0" />
+
+                        <ImageView
+                            android:id="@+id/teclaApagar"
+                            android:layout_width="0dp"
+                            android:layout_height="62dp"
+                            android:layout_margin="5dp"
+                            android:layout_weight="1"
+                            android:background="?android:attr/selectableItemBackground"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:padding="16dp"
+                            android:src="@drawable/ic_backspace"
+                            android:tint="@color/grey_7" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <Button
+                    android:id="@+id/semCelular"
+                    style="@style/BotaoFlat"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:text="Não deixei celular no pedido" />
+            </LinearLayout>
+
+            <!-- os serviços prontos que batem com o final do celular -->
+            <LinearLayout
+                android:id="@+id/telaProntos"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:orientation="vertical"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:visibility="gone">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="20dp"
+                    android:layout_marginBottom="14dp"
+                    android:gravity="center"
+                    android:text="Toque no seu serviço"
+                    android:textColor="@color/grey_9"
+                    android:textSize="22sp"
+                    android:textStyle="bold" />
+
+                <ScrollView
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="1">
+
+                    <LinearLayout
+                        android:id="@+id/listaProntos"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical" />
+                </ScrollView>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:orientation="horizontal"
+                    android:paddingTop="8dp"
+                    android:paddingBottom="16dp">
+
+                    <Button
+                        android:id="@+id/digitarDeNovo"
+                        style="@style/BotaoFlat"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:drawableStart="@drawable/ic_arrow_back"
+                        android:drawableTint="@color/grey_8"
+                        android:text="Digitar de novo"
+                        android:textColor="@color/grey_8" />
+
+                    <Button
+                        android:id="@+id/meuNaoEsta"
+                        style="@style/BotaoFlat"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="O meu não está aqui" />
+                </LinearLayout>
+            </LinearLayout>
+        </FrameLayout>
+    </LinearLayout>
+
+    <!-- enquanto a senha sai: a tela escurece e não aceita outro toque -->
+    <FrameLayout
+        android:id="@+id/carregando"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#80000000"
+        android:clickable="true"
+        android:focusable="true"
+        android:visibility="gone">
+
+        <ProgressBar
+            android:layout_width="96dp"
+            android:layout_height="96dp"
+            android:layout_gravity="center"
+            android:indeterminateTint="@android:color/white" />
+    </FrameLayout>
+
+    <!-- o erro, como o notify red-5 do Quasar -->
+    <TextView
+        android:id="@+id/notificacao"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom"
+        android:layout_margin="16dp"
+        android:background="@drawable/notificacao"
+        android:padding="14dp"
+        android:textColor="@android:color/white"
+        android:textSize="15sp"
+        android:visibility="gone" />
+</FrameLayout>
