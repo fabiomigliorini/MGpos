@@ -46,6 +46,42 @@
         <item name="android:focusable">true</item>
     </style>
 
+    <!-- o número de cada passo da explicação do pedido pelo celular -->
+    <style name="Passo">
+        <item name="android:layout_width">36dp</item>
+        <item name="android:layout_height">36dp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:textSize">20sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@android:color/white</item>
+        <item name="android:background">@drawable/passo</item>
+    </style>
+
+    <style name="PassoTexto">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:layout_marginStart">14dp</item>
+        <item name="android:textSize">17sp</item>
+        <item name="android:textColor">@color/grey_9</item>
+    </style>
+
+    <style name="Vantagem">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:background">@drawable/vantagem</item>
+        <item name="android:drawablePadding">4dp</item>
+        <item name="android:drawableTint">@color/teal</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:paddingStart">10dp</item>
+        <item name="android:paddingTop">5dp</item>
+        <item name="android:paddingEnd">12dp</item>
+        <item name="android:paddingBottom">5dp</item>
+        <item name="android:textColor">@color/teal</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
     <style name="Digito">
         <item name="android:layout_width">48dp</item>
         <item name="android:layout_height">56dp</item>

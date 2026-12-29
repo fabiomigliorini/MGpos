@@ -15,7 +15,8 @@ Java puro, sem AndroidX. Android 11 (minSdk 30).
   cabeçalho `X-Pdv`, e o uuid não aparece em tela nenhuma: o aparelho é mostrado pelo código.
 - **Servidor.** Produção (`api.mgpapelaria.com.br`, o padrão), Dev (`api-dev.mgpapelaria.com.br`)
   ou um endereço digitado. A tela abre pelo botão "Servidor" das telas de erro ou segurando o
-  dedo 5 segundos no cabeçalho da tela das filas. Cada servidor tem o seu cadastro do aparelho.
+  dedo 5 segundos no nome do setor, no alto da tela das filas. Cada servidor tem o seu cadastro
+  do aparelho.
   O certificado do api-dev é próprio da casa e vai fixado no app (`res/raw/mg_dev.pem`), só para
   esse endereço.
 - **Tela inicial.** O app se declara tela inicial do Android: abre quando o Gertec liga, o botão

@@ -50,6 +50,7 @@ public class TotemActivity extends Activity {
     private static final String TAG = "MGpos";
     private static final long TEMPO_SENHA = 5000; // quanto tempo a senha fica na tela
     private static final long TEMPO_BUSCA = 30000; // parado nesse tempo, o Vim buscar volta às filas
+    private static final long TEMPO_PEDIDO = 15000; // quanto tempo a explicação do pedido fica na tela
     private static final long INTERVALO_QR = 30000; // o código do QR troca a cada minuto
     private static final long INTERVALO_PAPEL = 30000; // de quanto em quanto confere o papel
     private static final long ESPERA_IMPRESSAO = 20000;
@@ -67,21 +68,21 @@ public class TotemActivity extends Activity {
     private Api api;
     private JSONObject totem;
 
-    private View cabecalho, telaMensagem, telaFilas, telaSenha, telaBusca, telaProntos, carregando;
+    private View cabecalho, telaMensagem, telaFilas, telaPedido, telaSenha, telaBusca, telaProntos, carregando;
     private View cardPreferencial, cardNormal, cardVimBuscar, cardQrPedido;
-    private TextView setor, unidade, avisoInternet, avisoPapel, notificacao;
+    private TextView setor, avisoInternet, avisoPapel, notificacao;
     private ImageView mensagemIcone, qrPedido, senhaQr;
     private TextView mensagemTitulo, mensagemTexto, senhaNumero, senhaFila, senhaConvite;
-    private Button mensagemTentar, mensagemServidor, senhaPronto;
+    private Button mensagemTentar, mensagemServidor, senhaPronto, pedidoVoltar;
     private TextView[] digitoViews;
     private View teclaApagar;
     private LinearLayout listaProntos;
 
     // o totem funcionando (as filas): só então os avisos aparecem e o Voltar do Android não sai
     private boolean ativo;
-    private boolean emitindo, procurando, buscando, senhaNaTela;
+    private boolean emitindo, procurando, buscando, senhaNaTela, pedidoNaTela;
     private String digitos = "";
-    private int restante;
+    private int restante, restantePedido;
     private boolean online = true;
     private volatile Boolean temPapel; // null: ainda não sei
     private volatile FtPrinter impressora;
@@ -89,6 +90,7 @@ public class TotemActivity extends Activity {
 
     private final Runnable contagem = this::contar;
     private final Runnable fimBusca = () -> fecharBusca(true);
+    private final Runnable contagemPedido = this::contarPedido;
     private final Runnable proximoQr = this::atualizarQrPedido;
     private final Runnable proximoPapel = this::conferirPapel;
     private final Runnable esconderNotificacao = () -> notificacao.setVisibility(View.GONE);
@@ -149,6 +151,8 @@ public class TotemActivity extends Activity {
             fecharSenha();
         } else if (buscando) {
             fecharBusca(true);
+        } else if (pedidoNaTela) {
+            fecharPedido();
         } else if (!ativo) {
             super.onBackPressed();
         }
@@ -194,7 +198,6 @@ public class TotemActivity extends Activity {
     private void ligarViews() {
         cabecalho = findViewById(R.id.cabecalho);
         setor = findViewById(R.id.setor);
-        unidade = findViewById(R.id.unidade);
         avisoInternet = findViewById(R.id.avisoInternet);
         avisoPapel = findViewById(R.id.avisoPapel);
         notificacao = findViewById(R.id.notificacao);
@@ -230,6 +233,10 @@ public class TotemActivity extends Activity {
         cardPreferencial.setOnClickListener(v -> emitir("preferencial", 0));
         cardNormal.setOnClickListener(v -> emitir("normal", 0));
         cardVimBuscar.setOnClickListener(v -> abrirBusca());
+        cardQrPedido.setOnClickListener(v -> abrirPedido());
+        telaPedido = findViewById(R.id.telaPedido);
+        pedidoVoltar = findViewById(R.id.pedidoVoltar);
+        pedidoVoltar.setOnClickListener(v -> fecharPedido());
 
         telaSenha = findViewById(R.id.telaSenha);
         senhaNumero = findViewById(R.id.senhaNumero);
@@ -271,9 +278,11 @@ public class TotemActivity extends Activity {
         ativo = false;
         tela.removeCallbacks(contagem);
         tela.removeCallbacks(fimBusca);
+        tela.removeCallbacks(contagemPedido);
         tela.removeCallbacks(proximoQr);
         senhaNaTela = false;
         buscando = false;
+        pedidoNaTela = false;
         atualizarAvisos();
         if (config.codpdv() == 0) {
             cadastrar();
@@ -375,7 +384,6 @@ public class TotemActivity extends Activity {
     private void abrirTotem() {
         ativo = true;
         setor.setText(texto(totem, "setor").isEmpty() ? codigo() : texto(totem, "setor"));
-        unidade.setText(texto(totem, "unidade"));
         mostrarFilas();
         atualizarQrPedido();
         conferirPapel();
@@ -384,7 +392,7 @@ public class TotemActivity extends Activity {
     // ------------------------------------------------------------------ telas
 
     private void mostrar(View visivel) {
-        View[] telas = {telaMensagem, telaFilas, telaSenha, telaBusca, telaProntos};
+        View[] telas = {telaMensagem, telaFilas, telaPedido, telaSenha, telaBusca, telaProntos};
         for (View t : telas) t.setVisibility(t == visivel ? View.VISIBLE : View.GONE);
         cabecalho.setVisibility(visivel == telaFilas ? View.VISIBLE : View.GONE);
         atualizarAvisos();
@@ -735,6 +743,34 @@ public class TotemActivity extends Activity {
 
     // ------------------------------------------------------------------ o QR do pedido pelo celular
 
+    /** A explicação do pedido pelo celular: os 3 passos e o QR grande, com o Voltar contando. */
+    private void abrirPedido() {
+        if (emitindo || senhaNaTela) return;
+        pedidoNaTela = true;
+        restantePedido = (int) (TEMPO_PEDIDO / 1000);
+        pedidoVoltar.setText("Voltar (" + restantePedido + ")");
+        tela.removeCallbacks(contagemPedido);
+        tela.postDelayed(contagemPedido, 1000);
+        mostrar(telaPedido);
+    }
+
+    private void contarPedido() {
+        restantePedido--;
+        if (restantePedido <= 0) {
+            fecharPedido();
+            return;
+        }
+        pedidoVoltar.setText("Voltar (" + restantePedido + ")");
+        tela.postDelayed(contagemPedido, 1000);
+    }
+
+    private void fecharPedido() {
+        tela.removeCallbacks(contagemPedido);
+        if (!pedidoNaTela) return;
+        pedidoNaTela = false;
+        if (ativo && !senhaNaTela) mostrarFilas();
+    }
+
     private void atualizarQrPedido() {
         tela.removeCallbacks(proximoQr);
         if (!ativo) return;
@@ -742,7 +778,7 @@ public class TotemActivity extends Activity {
             Bitmap b = null;
             try {
                 String url = api.get("v1/atendimento/totem/qr", null).getJSONObject("data").getString("url");
-                b = Qr.bitmap(url, 312, 1);
+                b = Qr.bitmap(url, 520, 1);
             } catch (Exception e) {
                 // sem servidor o QR some: o código velho não vale mais
                 Log.w(TAG, "qr do pedido: " + e.getMessage());
@@ -751,6 +787,7 @@ public class TotemActivity extends Activity {
             naTela(() -> {
                 qrPedido.setImageBitmap(qr);
                 cardQrPedido.setVisibility(qr == null ? View.GONE : View.VISIBLE);
+                if (qr == null) fecharPedido();
                 if (ativo) tela.postDelayed(proximoQr, INTERVALO_QR);
             });
         });

@@ -10,14 +10,15 @@
         android:layout_height="match_parent"
         android:orientation="vertical">
 
-        <!-- cabeçalho: o xerox -->
+        <!-- cabeçalho: o setor numa linha só; segurar 5 s abre o Servidor -->
         <LinearLayout
             android:id="@+id/cabecalho"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:gravity="center_horizontal"
             android:orientation="vertical"
             android:paddingStart="16dp"
-            android:paddingTop="10dp"
+            android:paddingTop="6dp"
             android:paddingEnd="16dp"
             android:visibility="gone">
 
@@ -25,15 +26,8 @@
                 android:id="@+id/setor"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:textColor="@color/grey_8"
-                android:textSize="15sp" />
-
-            <TextView
-                android:id="@+id/unidade"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:textColor="@color/grey_6"
-                android:textSize="12sp" />
+                android:textColor="@color/grey_7"
+                android:textSize="16sp" />
         </LinearLayout>
 
         <TextView
@@ -135,26 +129,27 @@
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:orientation="vertical"
-                android:paddingStart="16dp"
-                android:paddingEnd="16dp"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp"
                 android:visibility="gone">
 
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="14dp"
+                    android:layout_marginTop="2dp"
                     android:layout_marginBottom="10dp"
+                    android:breakStrategy="balanced"
                     android:gravity="center"
                     android:text="Toque para pegar a sua senha"
                     android:textColor="@color/grey_9"
-                    android:textSize="20sp"
+                    android:textSize="30sp"
                     android:textStyle="bold" />
 
-                <!-- as três filas na altura da mais alta -->
+                <!-- os cards dividem a tela em partes iguais; 12dp nas laterais, entre eles e embaixo -->
                 <LinearLayout
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:measureWithLargestChild="true"
+                    android:layout_height="0dp"
+                    android:layout_weight="1"
                     android:orientation="vertical">
 
                 <LinearLayout
@@ -163,10 +158,13 @@
                     android:layout_width="match_parent"
                     android:layout_height="0dp"
                     android:layout_weight="1"
-                    android:layout_marginBottom="10dp"
+                    android:layout_marginBottom="12dp"
                     android:gravity="center_vertical"
                     android:orientation="horizontal"
-                    android:padding="14dp">
+                    android:paddingStart="14dp"
+                    android:paddingTop="10dp"
+                    android:paddingEnd="14dp"
+                    android:paddingBottom="10dp">
 
                     <ImageView
                         android:layout_width="48dp"
@@ -193,7 +191,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
-                            android:text="Idosos (60 anos ou mais), gestantes, lactantes, pessoas com criança de colo e pessoas com deficiência"
+                            android:text="Idosos, gestantes, criança de colo e pessoas com deficiência"
                             android:textColor="@color/grey_7"
                             android:textSize="13sp" />
                     </LinearLayout>
@@ -205,10 +203,13 @@
                     android:layout_width="match_parent"
                     android:layout_height="0dp"
                     android:layout_weight="1"
-                    android:layout_marginBottom="10dp"
+                    android:layout_marginBottom="12dp"
                     android:gravity="center_vertical"
                     android:orientation="horizontal"
-                    android:padding="14dp">
+                    android:paddingStart="14dp"
+                    android:paddingTop="10dp"
+                    android:paddingEnd="14dp"
+                    android:paddingBottom="10dp">
 
                     <ImageView
                         android:layout_width="48dp"
@@ -247,10 +248,13 @@
                     android:layout_width="match_parent"
                     android:layout_height="0dp"
                     android:layout_weight="1"
-                    android:layout_marginBottom="10dp"
+                    android:layout_marginBottom="12dp"
                     android:gravity="center_vertical"
                     android:orientation="horizontal"
-                    android:padding="14dp">
+                    android:paddingStart="14dp"
+                    android:paddingTop="10dp"
+                    android:paddingEnd="14dp"
+                    android:paddingBottom="10dp">
 
                     <ImageView
                         android:layout_width="48dp"
@@ -277,7 +281,54 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
-                            android:text="O seu serviço já está pronto e você veio retirar"
+                            android:text="O seu serviço já está pronto"
+                            android:textColor="@color/grey_7"
+                            android:textSize="13sp" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <!-- o pedido pelo celular: abre a explicação com o QR; só aparece com o QR do servidor -->
+                <LinearLayout
+                    android:id="@+id/cardQrPedido"
+                    style="@style/Card"
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="1"
+                    android:layout_marginBottom="12dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingStart="14dp"
+                    android:paddingTop="10dp"
+                    android:paddingEnd="14dp"
+                    android:paddingBottom="10dp"
+                    android:visibility="gone">
+
+                    <ImageView
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:src="@drawable/ic_smartphone"
+                        android:tint="@color/teal" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="14dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Ganhe tempo e desconto"
+                            android:textColor="@color/teal"
+                            android:textSize="24sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:text="Impressões de PDFs e fotos ficam mais rápidas e baratas por aqui"
                             android:textColor="@color/grey_7"
                             android:textSize="13sp" />
                     </LinearLayout>
@@ -285,47 +336,135 @@
 
                 </LinearLayout>
 
-                <!-- o pedido pelo celular: o link da loja com o código do minuto -->
+            </LinearLayout>
+
+            <!-- o pedido pelo celular: as vantagens, os passos e o QR da loja -->
+            <LinearLayout
+                android:id="@+id/telaPedido"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:paddingStart="24dp"
+                android:paddingEnd="24dp"
+                android:visibility="gone">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:breakStrategy="balanced"
+                    android:gravity="center"
+                    android:text="Ganhe tempo e desconto"
+                    android:textColor="@color/teal"
+                    android:textSize="26sp"
+                    android:textStyle="bold" />
+
                 <LinearLayout
-                    android:id="@+id/cardQrPedido"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp">
+
+                    <TextView
+                        style="@style/Vantagem"
+                        android:drawableStart="@drawable/ic_schedule"
+                        android:text="Menos espera" />
+
+                    <TextView
+                        style="@style/Vantagem"
+                        android:layout_marginStart="10dp"
+                        android:drawableStart="@drawable/ic_local_offer"
+                        android:text="Com desconto" />
+                </LinearLayout>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:gravity="center"
+                    android:text="Para imprimir PDFs e fotos:"
+                    android:textColor="@color/grey_8"
+                    android:textSize="17sp"
+                    android:textStyle="bold" />
+
+                <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:background="@drawable/card"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:padding="10dp"
-                    android:visibility="gone">
-
-                    <ImageView
-                        android:id="@+id/qrPedido"
-                        android:layout_width="104dp"
-                        android:layout_height="104dp" />
+                    android:layout_marginTop="12dp"
+                    android:orientation="vertical">
 
                     <LinearLayout
-                        android:layout_width="0dp"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="12dp"
-                        android:layout_weight="1"
-                        android:orientation="vertical">
+                        android:gravity="center_vertical">
 
                         <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="Adiante seu pedido e economize tempo"
-                            android:textColor="@color/teal"
-                            android:textSize="16sp"
-                            android:textStyle="bold" />
+                            style="@style/Passo"
+                            android:text="1" />
 
                         <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="4dp"
-                            android:text="Leia o QR e deixe tudo escolhido pelo celular: arquivo, papel, cor e acabamento."
-                            android:textColor="@color/grey_7"
-                            android:textSize="12sp" />
+                            style="@style/PassoTexto"
+                            android:text="Leia o QR Code com o celular" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:gravity="center_vertical">
+
+                        <TextView
+                            style="@style/Passo"
+                            android:text="2" />
+
+                        <TextView
+                            style="@style/PassoTexto"
+                            android:text="Envie seus PDFs e fotos" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:gravity="center_vertical">
+
+                        <TextView
+                            style="@style/Passo"
+                            android:text="3" />
+
+                        <TextView
+                            style="@style/PassoTexto"
+                            android:text="Escolha o papel, a cor e monte suas fotos do seu jeito" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:gravity="center_vertical">
+
+                        <TextView
+                            style="@style/Passo"
+                            android:text="4" />
+
+                        <TextView
+                            style="@style/PassoTexto"
+                            android:text="Seu pedido chega adiantado" />
                     </LinearLayout>
                 </LinearLayout>
+
+                <ImageView
+                    android:id="@+id/qrPedido"
+                    android:layout_width="180dp"
+                    android:layout_height="180dp"
+                    android:layout_marginTop="14dp" />
+
+                <Button
+                    android:id="@+id/pedidoVoltar"
+                    style="@style/BotaoPrimario"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="Voltar" />
             </LinearLayout>
 
             <!-- a senha que acabou de sair -->
