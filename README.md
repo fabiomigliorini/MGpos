@@ -75,20 +75,98 @@ docker run --rm --user 1000:1000 -v mg-android-sdk:/sdk -e HOME=/tmp gradle:8.10
   cmdline-tools/latest/bin/sdkmanager --sdk_root=/sdk "platforms;android-34" "build-tools;34.0.0"'
 ```
 
-## Instalar no aparelho
+## Publicar uma versão
 
-No Gertec: Configurações → Sobre o dispositivo → tocar 7 vezes em Número da versão, e depois
-Sistema → Opções do desenvolvedor → Depuração USB. Com o cabo no computador:
+O APK que vai para os aparelhos fica nos
+[Releases](https://github.com/fabiomigliorini/MGpos/releases) do GitHub, com o nome `MGpos.apk`:
+é esse nome que o link de download do "Instalar no aparelho" procura.
+
+1. Em `app/build.gradle`, somar 1 no `versionCode` e mudar o `versionName`.
+2. Compilar (comando acima), sempre neste servidor: a chave que assina o APK mora no volume
+   `mg-android-gradle`, e um APK assinado com outra chave não atualiza os aparelhos que já têm o
+   app. Perder o volume é perder a chave: aí cada aparelho precisa desinstalar e se cadastrar de
+   novo.
+3. Publicar com o [GitHub CLI](https://cli.github.com/) (`gh`, logado com `gh auth login`):
 
 ```bash
-adb install -r app/build/outputs/apk/debug/app-debug.apk
-adb shell cmd package set-home-activity br.com.mgpapelaria.mgpos/.TotemActivity
-adb logcat -s MGpos
+cp app/build/outputs/apk/debug/app-debug.apk MGpos.apk
+gh release create v1.1 MGpos.apk --title "MGpos 1.1" --notes "o que mudou"
+rm MGpos.apk
 ```
 
-O `set-home-activity` faz do MGpos a tela inicial sem perguntar; sem ele, o Android pergunta na
-primeira vez que se aperta o início. Na primeira abertura o app pede a localização para se
-cadastrar.
+## Instalar no aparelho
 
-O `adb` vem do [platform-tools](https://developer.android.com/tools/releases/platform-tools)
-do Google.
+Serve para qualquer computador com Ubuntu, sem compilar nada: o APK vem pronto do GitHub. Precisa
+do Gertec, de um cabo USB que passe dados (cabo só de carga não serve) e de internet.
+
+**1. No Gertec, uma vez só: ligar a depuração USB.** Configurações (a engrenagem, puxando a
+barra de cima para baixo) → Sobre o dispositivo → tocar 7 vezes em Número da versão. Voltar e
+entrar em Sistema → Opções do desenvolvedor → ligar Depuração USB.
+
+**2. No Ubuntu, uma vez só: instalar o `adb`.**
+
+```bash
+sudo apt update
+sudo apt install adb
+```
+
+**3. Baixar o app.**
+
+```bash
+wget -O MGpos.apk https://github.com/fabiomigliorini/MGpos/releases/latest/download/MGpos.apk
+```
+
+**4. Ligar o cabo e conferir.**
+
+```bash
+adb devices
+```
+
+No Gertec aparece "Permitir depuração USB?": marcar "Sempre permitir deste computador" e tocar em
+Permitir. O `adb devices` tem que mostrar uma linha terminando em `device`.
+
+- `unauthorized`: a pergunta não foi aceita. Desbloquear a tela do Gertec, aceitar e rodar de
+  novo.
+- `no permissions`: o Ubuntu não deixou o usuário usar o USB do aparelho. Uma vez só:
+
+  ```bash
+  echo 'SUBSYSTEM=="usb", ATTR{idVendor}=="0e8d", MODE="0666"' | sudo tee /etc/udev/rules.d/51-gertec.rules
+  sudo udevadm control --reload-rules
+  ```
+
+  e tirar e pôr o cabo de novo.
+- Lista vazia: cabo só de carga ou mau contato. Trocar o cabo ou a porta USB.
+
+**5. Instalar.**
+
+```bash
+adb install -r MGpos.apk
+adb shell cmd package set-home-activity br.com.mgpapelaria.mgpos/.TotemActivity
+adb shell locksettings set-disabled true
+adb shell pm disable-user --user 0 mobi.pulsus
+```
+
+Depois, apertar o botão de início do Gertec: abre o MGpos. Na primeira abertura ele pede a
+localização (tocar em Permitir) e se cadastra inativo; o Administrador ativa no Negócios, como em
+[O totem](#o-totem).
+
+O `set-home-activity` faz do MGpos a tela inicial sem perguntar; sem ele, o Android pergunta na
+primeira vez que se aperta o início.
+
+O `locksettings` tira a tela de bloqueio de arrastar: o Gertec liga, e acende depois do botão de
+desligar, direto no totem. Só funciona sem senha, PIN ou padrão de bloqueio. Para voltar:
+`adb shell locksettings set-disabled false`.
+
+O `disable-user` desliga o Pulsus, um gerenciador de aparelhos para empresas que vem de fábrica
+no Gertec e não usamos. Ligado, ele abre por cima do totem a tela "Dispositivo sendo registrado",
+que pede um QR da conta da empresa na Pulsus. Isso acontece quando o aparelho liga, quando entra
+ou sai do carregador, quando o Wi-Fi muda, e volta a tentar de tempos em tempos enquanto não se cadastra.
+Para religar: `adb shell pm enable mobi.pulsus`. Um reset de fábrica também o traz de volta.
+
+**Atualizar** é repetir os passos 3 e 4 e só o `adb install -r MGpos.apk`: o cadastro e o servidor
+escolhido ficam. Não desinstalar o app: desinstalado, o aparelho perde o cadastro e entra como
+um dispositivo novo, que o Administrador tem que ativar de novo. Se o install responder
+`INSTALL_FAILED_UPDATE_INCOMPATIBLE`, o APK foi compilado em outro computador: use o do GitHub.
+
+Para ver o que o app está fazendo: `adb logcat -s MGpos`. Fora do Ubuntu, o `adb` vem do
+[platform-tools](https://developer.android.com/tools/releases/platform-tools) do Google.
